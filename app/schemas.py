@@ -1,7 +1,10 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List, Generic, TypeVar
 from datetime import datetime
 from uuid import UUID
+
+# Generic type for pagination
+T = TypeVar('T')
 
 
 # ---- Project Schema -----
@@ -44,3 +47,17 @@ class TaskOut(TaskBase):
     
     class Config:
         from_attributes = True
+
+# ---- Pagination Schema -----
+
+class PaginationMeta(BaseModel):
+    page: int
+    per_page: int
+    total: int
+    total_pages: int
+    has_next: bool
+    has_prev: bool
+
+class PaginatedResponse(BaseModel, Generic[T]):
+    items: List[T]
+    pagination: PaginationMeta

@@ -49,13 +49,22 @@ async def create_task(session: AsyncSession, project_id: UUID, task: schemas.Tas
     return new_task
 
 async def get_tasks(session: AsyncSession, project_id: UUID, skip: int = 0, limit: int = 10):
+    # Get total count for pagination
+    count_result = await session.execute(
+        select(models_db.Task).where(models_db.Task.project_id == project_id)
+    )
+    total = len(count_result.scalars().all())
+    
+    # Get paginated results
     result = await session.execute(
         select(models_db.Task)
         .where(models_db.Task.project_id == project_id)
         .order_by(models_db.Task.priority.desc())
         .offset(skip).limit(limit)
     )
-    return result.scalars().all()
+    tasks = result.scalars().all()
+    
+    return tasks, total
 
 async def update_task(session: AsyncSession, task_id: UUID, task: schemas.TaskUpdate):
     result = await session.execute(select(models_db.Task).where(models_db.Task.id == task_id))
